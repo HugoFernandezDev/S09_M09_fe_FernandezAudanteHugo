@@ -1,0 +1,212 @@
+<!-- PAGE HEADER BANNER -->
+<div class="page-banner">
+  <div class="page-banner__content">
+    <span class="page-banner__icon">🎓</span>
+    <div>
+      <h1 class="page-banner__title">Gestión de Inscripciones</h1>
+      <p class="page-banner__subtitle">Registra, edita y administra las inscripciones de los estudiantes</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <div class="grid">
+
+    <!-- ── FORMULARIO ─────────────────────────────────────── -->
+    <div class="card form-card">
+
+      <!-- Card header -->
+      <div class="card__header" [class.card__header--edit]="editMode">
+        <span class="card__header-icon">{{ editMode ? '✏️' : '➕' }}</span>
+        <div>
+          <h3 class="card__title">{{ editMode ? 'Editar Inscripción' : 'Nueva Inscripción' }}</h3>
+          <p class="card__subtitle">{{ editMode ? 'Modifica los datos del registro seleccionado' : 'Completa el formulario para inscribir un estudiante' }}</p>
+        </div>
+      </div>
+
+      <!-- API error alert -->
+      <div class="alert alert--error" *ngIf="errorMsg">
+        <span class="alert__icon">⚠️</span>
+        <span>{{ errorMsg }}</span>
+      </div>
+
+      <form #enrollmentForm="ngForm" (ngSubmit)="save(enrollmentForm)" class="form" novalidate>
+
+        <!-- Nombre -->
+        <div class="field">
+          <label class="field__label" for="name">
+            <span class="field__label-icon">👤</span> Nombre Completo
+          </label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            placeholder="Ej: Ana Torres"
+            [(ngModel)]="enrollment.name"
+            #nameRef="ngModel"
+            required
+            minlength="3"
+            class="field__input"
+            [class.field__input--valid]="nameRef.touched && nameRef.valid"
+            [class.field__input--invalid]="nameRef.touched && nameRef.invalid"
+          >
+          <div class="field__feedback field__feedback--valid" *ngIf="nameRef.touched && nameRef.valid">
+            ✓ Nombre válido
+          </div>
+          <div class="field__feedback field__feedback--error" *ngIf="nameRef.touched && nameRef.errors?.['required']">
+            ✕ El nombre es obligatorio.
+          </div>
+          <div class="field__feedback field__feedback--error" *ngIf="nameRef.touched && nameRef.errors?.['minlength']">
+            ✕ Mínimo 3 caracteres.
+          </div>
+        </div>
+
+        <!-- Curso -->
+        <div class="field">
+          <label class="field__label" for="course">
+            <span class="field__label-icon">📚</span> Curso
+          </label>
+          <div class="field__select-wrapper">
+            <select
+              id="course"
+              name="course"
+              [(ngModel)]="enrollment.course"
+              #courseRef="ngModel"
+              required
+              class="field__input field__select"
+              [class.field__input--valid]="courseRef.touched && courseRef.valid"
+              [class.field__input--invalid]="courseRef.touched && courseRef.invalid"
+            >
+              <option value="" disabled>— Selecciona un curso —</option>
+              <option *ngFor="let c of courses" [value]="c.title">{{ c.title }}</option>
+            </select>
+            <span class="field__select-arrow">▾</span>
+          </div>
+          <div class="field__feedback field__feedback--valid" *ngIf="courseRef.touched && courseRef.valid">
+            ✓ Curso seleccionado
+          </div>
+          <div class="field__feedback field__feedback--error" *ngIf="courseRef.touched && courseRef.errors?.['required']">
+            ✕ Debes seleccionar un curso.
+          </div>
+        </div>
+
+        <!-- Fecha -->
+        <div class="field">
+          <label class="field__label" for="date">
+            <span class="field__label-icon">📅</span> Fecha de Inscripción
+          </label>
+          <input
+            id="date"
+            type="date"
+            name="date"
+            [(ngModel)]="enrollment.date"
+            #dateRef="ngModel"
+            required
+            class="field__input"
+            [class.field__input--valid]="dateRef.touched && dateRef.valid"
+            [class.field__input--invalid]="dateRef.touched && dateRef.invalid"
+          >
+          <div class="field__feedback field__feedback--valid" *ngIf="dateRef.touched && dateRef.valid">
+            ✓ Fecha válida
+          </div>
+          <div class="field__feedback field__feedback--error" *ngIf="dateRef.touched && dateRef.errors?.['required']">
+            ✕ La fecha es obligatoria.
+          </div>
+        </div>
+
+        <!-- Form status hint -->
+        <div class="form__hint" *ngIf="enrollmentForm.invalid && (enrollmentForm.touched || enrollmentForm.dirty)">
+          <span>⚡ Completa todos los campos para continuar</span>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form__actions">
+          <button
+            type="submit"
+            class="btn btn--primary"
+            [disabled]="enrollmentForm.invalid"
+            [class.btn--edit]="editMode"
+          >
+            <span>{{ editMode ? '💾 Actualizar' : '✅ Inscribirse' }}</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn--ghost"
+            *ngIf="editMode"
+            (click)="cancelEdit(enrollmentForm)"
+          >
+            ✕ Cancelar
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- ── LISTADO ─────────────────────────────────────────── -->
+    <div class="card list-card">
+
+      <!-- Card header -->
+      <div class="card__header card__header--list">
+        <span class="card__header-icon">📋</span>
+        <div>
+          <h3 class="card__title">Inscripciones Registradas</h3>
+          <p class="card__subtitle">{{ enrollments.length }} registro{{ enrollments.length !== 1 ? 's' : '' }} en total</p>
+        </div>
+      </div>
+
+      <!-- Load error -->
+      <div class="alert alert--error" *ngIf="loadError">
+        <span class="alert__icon">⚠️</span>
+        No se pudo cargar la lista. Verifica la conexión con el servidor.
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" *ngIf="!loadError && enrollments.length === 0">
+        <div class="empty-state__icon">📭</div>
+        <p class="empty-state__title">Sin inscripciones aún</p>
+        <p class="empty-state__text">Usa el formulario para registrar la primera inscripción.</p>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrapper" *ngIf="!loadError && enrollments.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre</th>
+              <th>Curso</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of enrollments; let i = index" class="table__row">
+              <td class="table__index">{{ i + 1 }}</td>
+              <td>
+                <div class="table__name">
+                  <span class="table__avatar">{{ e.name.charAt(0).toUpperCase() }}</span>
+                  {{ e.name }}
+                </div>
+              </td>
+              <td>
+                <span class="badge">{{ e.course }}</span>
+              </td>
+              <td class="table__date">{{ e.date | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <div class="table__actions">
+                  <button class="action-btn action-btn--edit" (click)="edit(e)" title="Editar">
+                    ✏️ Editar
+                  </button>
+                  <button class="action-btn action-btn--delete" (click)="delete(e.id!)" title="Eliminar">
+                    🗑️ Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
