@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { NgForm } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Enrollment, EnrollmentService } from '../../services/enrollments.service';
 import { CourseService, Course } from '../../services/course.service';
 
@@ -13,15 +13,23 @@ export class EnrollmentsComponent implements OnInit {
 
   enrollments: Enrollment[] = [];
   courses: Course[] = [];
-  enrollment: Enrollment = { name: '', course: '', date: '' };
+  enrollmentForm: FormGroup;
   editMode = false;
+  editingEnrollmentId: number | null = null;
   errorMsg = '';
   loadError = false;
 
   constructor(
+    private fb: FormBuilder,
     private service: EnrollmentService,
     private courseService: CourseService
-  ) {}
+  ) {
+    this.enrollmentForm = this.fb.group({
+      name: new FormControl('', [Validators.required, Validators.minLength(3)]),
+      course: new FormControl('', Validators.required),
+      date: new FormControl('', Validators.required)
+    });
+  }
 
   ngOnInit(): void {
     this.loadCourses();
@@ -43,28 +51,29 @@ export class EnrollmentsComponent implements OnInit {
     });
   }
 
-  save(form: NgForm): void {
-    // Guard: mark all touched to reveal validation messages
-    if (form.invalid) {
-      Object.values(form.controls).forEach(c => c.markAsTouched());
+  save(): void {
+    if (this.enrollmentForm.invalid) {
+      this.enrollmentForm.markAllAsTouched();
       return;
     }
 
     this.errorMsg = '';
+    const enrollment: Enrollment = this.enrollmentForm.getRawValue();
 
-    if (this.editMode) {
-      this.service.update(this.enrollment.id!, this.enrollment).subscribe({
+    if (this.editMode && this.editingEnrollmentId !== null) {
+      this.service.update(this.editingEnrollmentId, enrollment).subscribe({
         next: () => {
           this.editMode = false;
-          this.resetForm(form);
+          this.editingEnrollmentId = null;
+          this.resetForm();
           this.load();
         },
         error: () => this.errorMsg = 'Error al actualizar la inscripción. Intenta de nuevo.'
       });
     } else {
-      this.service.create(this.enrollment).subscribe({
+      this.service.create(enrollment).subscribe({
         next: () => {
-          this.resetForm(form);
+          this.resetForm();
           this.load();
         },
         error: () => this.errorMsg = 'Error al registrar la inscripción. Intenta de nuevo.'
@@ -73,15 +82,21 @@ export class EnrollmentsComponent implements OnInit {
   }
 
   edit(e: Enrollment): void {
-    this.enrollment = { ...e };
+    this.enrollmentForm.patchValue({
+      name: e.name,
+      course: e.course,
+      date: e.date
+    });
     this.editMode = true;
+    this.editingEnrollmentId = e.id ?? null;
     this.errorMsg = '';
   }
 
-  cancelEdit(form: NgForm): void {
+  cancelEdit(): void {
     this.editMode = false;
+    this.editingEnrollmentId = null;
     this.errorMsg = '';
-    this.resetForm(form);
+    this.resetForm();
   }
 
   delete(id: number): void {
@@ -91,8 +106,26 @@ export class EnrollmentsComponent implements OnInit {
     });
   }
 
-  private resetForm(form: NgForm): void {
-    this.enrollment = { name: '', course: '', date: '' };
-    form.resetForm(this.enrollment);
+  isControlInvalid(controlName: string): boolean {
+    const control = this.enrollmentForm.get(controlName);
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  isControlValid(controlName: string): boolean {
+    const control = this.enrollmentForm.get(controlName);
+    return !!control && control.valid && (control.touched || control.dirty);
+  }
+
+  hasError(controlName: string, errorName: string): boolean {
+    const control = this.enrollmentForm.get(controlName);
+    return !!control && control.hasError(errorName) && (control.touched || control.dirty);
+  }
+
+  private resetForm(): void {
+    this.enrollmentForm.reset({
+      name: '',
+      course: '',
+      date: ''
+    });
   }
 }

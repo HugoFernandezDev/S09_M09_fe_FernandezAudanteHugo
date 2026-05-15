@@ -1,91 +1,86 @@
- body {
-    margin: 0;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background-color: #ffffff;
+/* ═══════════════════════════════════════════════════════════════
+   PALETA DE COLORES PROFESIONAL
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --color-primary: #1e40af;
+  --color-primary-light: #3b82f6;
+  --color-primary-lighter: #dbeafe;
+  --color-accent: #059669;
+  --color-accent-light: #d1fae5;
+  --color-neutral-dark: #1f2937;
+  --color-neutral-text: #374151;
+  --color-neutral-light: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-text-secondary: #6b7280;
+  --color-error: #dc2626;
+  --color-error-light: #fee2e2;
+  --color-success: #10b981;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   BASE STYLES
+   ═══════════════════════════════════════════════════════════════ */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--color-neutral-light);
+  color: var(--color-neutral-text);
+  line-height: 1.6;
+}
 
 section {
-    padding: 80px 20px;
-    text-align: center;
+  padding: 80px 20px;
+  text-align: center;
 }
-
 
 h1 {
-    font-size: 40px;
-    color: #222;
-
-
-    body {
-        margin: 0;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        background-color: #f5f7fb;
-        /* ya no blanco puro */
-    }
-
-
-    section {
-        padding: 80px 20px;
-        text-align: center;
-    }
-
-
-    h1 {
-        font-size: 40px;
-        color: #222;
-    }
-
-
-    h2 {
-        color: #222;
-    }
-
-
-    p {
-        color: #555;
-    }
-
-
-    button {
-        padding: 12px 25px;
-        border: none;
-        background-color: #6366f1;
-        color: white;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: 600;
-    }
-
-
-    button:hover {
-        background-color: #4f46e5;
-    }
+  font-size: 40px;
+  color: var(--color-neutral-dark);
+  font-weight: 800;
 }
-
 
 h2 {
-    color: #222;
+  color: var(--color-neutral-dark);
+  font-weight: 700;
 }
 
+h3 {
+  color: var(--color-neutral-dark);
+  font-weight: 600;
+}
 
 p {
-    color: #666;
-    font-size: 16px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
 }
 
-
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════════════════════════ */
 button {
-    padding: 12px 25px;
-    border: none;
-    background-color: #4f46e5;
-    /* violeta moderno */
-    color: white;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
+  padding: 12px 25px;
+  border: none;
+  background-color: var(--color-primary);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(30, 64, 175, 0.15);
 }
-
 
 button:hover {
-    background-color: #4338ca;
+  background-color: var(--color-primary-light);
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  background-color: var(--color-border);
+  cursor: not-allowed;
+  box-shadow: none;
 }

@@ -1,6 +1,25 @@
- footer {
-  background-color: #1f2937;
+footer {
+  background: linear-gradient(135deg, var(--color-neutral-dark) 0%, #0f172a 100%);
   color: #d1d5db;
   text-align: center;
-  padding: 25px;
+  padding: 40px 20px;
+  margin-top: 60px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+footer p {
+  color: #d1d5db;
+  margin: 0;
+  font-size: 14px;
+}
+
+footer a {
+  color: var(--color-primary-light);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+footer a:hover {
+  color: white;
+  text-decoration: underline;
 }

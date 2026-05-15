@@ -30,7 +30,7 @@
         <span>{{ errorMsg }}</span>
       </div>
 
-      <form #enrollmentForm="ngForm" (ngSubmit)="save(enrollmentForm)" class="form" novalidate>
+      <form [formGroup]="enrollmentForm" (ngSubmit)="save()" class="form" novalidate>
 
         <!-- Nombre -->
         <div class="field">
@@ -40,23 +40,19 @@
           <input
             id="name"
             type="text"
-            name="name"
             placeholder="Ej: Ana Torres"
-            [(ngModel)]="enrollment.name"
-            #nameRef="ngModel"
-            required
-            minlength="3"
+            formControlName="name"
             class="field__input"
-            [class.field__input--valid]="nameRef.touched && nameRef.valid"
-            [class.field__input--invalid]="nameRef.touched && nameRef.invalid"
+            [class.field__input--valid]="isControlValid('name')"
+            [class.field__input--invalid]="isControlInvalid('name')"
           >
-          <div class="field__feedback field__feedback--valid" *ngIf="nameRef.touched && nameRef.valid">
+          <div class="field__feedback field__feedback--valid" *ngIf="isControlValid('name')">
             ✓ Nombre válido
           </div>
-          <div class="field__feedback field__feedback--error" *ngIf="nameRef.touched && nameRef.errors?.['required']">
+          <div class="field__feedback field__feedback--error" *ngIf="hasError('name', 'required')">
             ✕ El nombre es obligatorio.
           </div>
-          <div class="field__feedback field__feedback--error" *ngIf="nameRef.touched && nameRef.errors?.['minlength']">
+          <div class="field__feedback field__feedback--error" *ngIf="hasError('name', 'minlength')">
             ✕ Mínimo 3 caracteres.
           </div>
         </div>
@@ -69,23 +65,20 @@
           <div class="field__select-wrapper">
             <select
               id="course"
-              name="course"
-              [(ngModel)]="enrollment.course"
-              #courseRef="ngModel"
-              required
+              formControlName="course"
               class="field__input field__select"
-              [class.field__input--valid]="courseRef.touched && courseRef.valid"
-              [class.field__input--invalid]="courseRef.touched && courseRef.invalid"
+              [class.field__input--valid]="isControlValid('course')"
+              [class.field__input--invalid]="isControlInvalid('course')"
             >
               <option value="" disabled>— Selecciona un curso —</option>
               <option *ngFor="let c of courses" [value]="c.title">{{ c.title }}</option>
             </select>
             <span class="field__select-arrow">▾</span>
           </div>
-          <div class="field__feedback field__feedback--valid" *ngIf="courseRef.touched && courseRef.valid">
+          <div class="field__feedback field__feedback--valid" *ngIf="isControlValid('course')">
             ✓ Curso seleccionado
           </div>
-          <div class="field__feedback field__feedback--error" *ngIf="courseRef.touched && courseRef.errors?.['required']">
+          <div class="field__feedback field__feedback--error" *ngIf="hasError('course', 'required')">
             ✕ Debes seleccionar un curso.
           </div>
         </div>
@@ -98,18 +91,15 @@
           <input
             id="date"
             type="date"
-            name="date"
-            [(ngModel)]="enrollment.date"
-            #dateRef="ngModel"
-            required
+            formControlName="date"
             class="field__input"
-            [class.field__input--valid]="dateRef.touched && dateRef.valid"
-            [class.field__input--invalid]="dateRef.touched && dateRef.invalid"
+            [class.field__input--valid]="isControlValid('date')"
+            [class.field__input--invalid]="isControlInvalid('date')"
           >
-          <div class="field__feedback field__feedback--valid" *ngIf="dateRef.touched && dateRef.valid">
+          <div class="field__feedback field__feedback--valid" *ngIf="isControlValid('date')">
             ✓ Fecha válida
           </div>
-          <div class="field__feedback field__feedback--error" *ngIf="dateRef.touched && dateRef.errors?.['required']">
+          <div class="field__feedback field__feedback--error" *ngIf="hasError('date', 'required')">
             ✕ La fecha es obligatoria.
           </div>
         </div>
@@ -133,7 +123,7 @@
             type="button"
             class="btn btn--ghost"
             *ngIf="editMode"
-            (click)="cancelEdit(enrollmentForm)"
+            (click)="cancelEdit()"
           >
             ✕ Cancelar
           </button>
